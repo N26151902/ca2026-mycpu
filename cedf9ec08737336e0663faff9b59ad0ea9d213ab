@@ -1,0 +1,37 @@
+{
+ "schema": 2,
+ "student": "N26151902",
+ "email": "n26151902@gs.ncku.edu.tw",
+ "head": "cedf9ec08737336e0663faff9b59ad0ea9d213ab",
+ "base": "f6c3ecaace1e825b2f5c93c25f03b35ae5e1f594",
+ "upstream": "f6c3ecaace1e825b2f5c93c25f03b35ae5e1f594",
+ "files": [
+  "1-single-cycle/src/main/scala/mycpu/singlecycle/CPU.scala",
+  "1-single-cycle/src/main/scala/mycpu/singlecycle/DataBus.scala",
+  "1-single-cycle/src/main/scala/mycpu/singlecycle/Execute.scala",
+  "1-single-cycle/src/main/scala/mycpu/singlecycle/InstructionDecode.scala",
+  "1-single-cycle/src/main/scala/mycpu/singlecycle/InstructionFetch.scala",
+  "1-single-cycle/src/main/scala/mycpu/singlecycle/MemoryAccess.scala",
+  "1-single-cycle/src/main/scala/mycpu/singlecycle/WriteBack.scala"
+ ],
+ "change_sha256": "a544b1a72e5bb9d4ce1b825b3c6111b01a77d1a108bb063a8253115688e527d6",
+ "questions": [
+  {
+   "file": "1-single-cycle/src/main/scala/mycpu/singlecycle/CPU.scala",
+   "line": 155,
+   "exercise": "1.9",
+   "quote": "    stage_cause(3) := MuxCase(",
+   "prompt": "Give one input for which this line matters and the value it produces then. Which test or program of the task fails if the line is wrong, and how?",
+   "answer": "lw a1, 3(a0), a0=100, because offset(addr(1, 0)) = 103 % 4 = 3 and load word require offset = 0,stage_cause(3) = HaltCause.Misaligned\nA test in row 74 in HaltSpec.scala will check whether the given address is aligned.\nMismatched the fault with misaligned. This will make a wrong address which doesn't match any device misleading to a misaligned problem \nEx: Seq(memory.io.fault -> HaltCause.Misaligned, memory.io.misaligned -> HaltCause.BadAddress)"
+  },
+  {
+   "file": "1-single-cycle/src/main/scala/mycpu/singlecycle/WriteBack.scala",
+   "line": 39,
+   "exercise": "1.8",
+   "quote": "    Seq(RdSource.Load -> io.load_value, RdSource.Link -> io.pc_plus4)",
+   "prompt": "Why is it written this way and not in a similar way (another operator, width, condition or order)? What would go wrong with the other one?",
+   "answer": "val value = MuxLookup(io.rd_source, io.alu_result)(\n        Seq(RdSource.Load -> io.load_value, RdSource.Link -> io.pc)\n      )\nThis will be wrong because the callee should return to the next line of caller, not the caller itself, or it will be a infinite loop.\nEx : PC = 10000, jal ra, func\nra should be 10004, not 10000\njal/jalr test in riscv-tests will be failed"
+  }
+ ],
+ "answered_at": "2026-12-16T15:14:50+0800"
+}
