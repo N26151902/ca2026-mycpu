@@ -1,0 +1,34 @@
+{
+ "schema": 2,
+ "student": "N26151902",
+ "email": "n26151902@gs.ncku.edu.tw",
+ "head": "dde2472da9d12e919c4c48255e76a9d0e4a90e6d",
+ "base": "cedf9ec08737336e0663faff9b59ad0ea9d213ab",
+ "upstream": "f6c3ecaace1e825b2f5c93c25f03b35ae5e1f594",
+ "files": [
+  "2-rv32im/src/main/scala/mycpu/rv32im/Decode.scala",
+  "2-rv32im/src/main/scala/mycpu/rv32im/Divider.scala",
+  "2-rv32im/src/main/scala/mycpu/rv32im/Execute.scala",
+  "2-rv32im/src/main/scala/mycpu/rv32im/Multiplier.scala"
+ ],
+ "change_sha256": "8dd0c252273dbfc158ef5cafdefdc63ab473bf16e8eae2b3f5822da6252d2bd0",
+ "questions": [
+  {
+   "file": "2-rv32im/src/main/scala/mycpu/rv32im/Decode.scala",
+   "line": 175,
+   "exercise": "2.1",
+   "quote": "      Kind.Load   -> writes(ResultSource.Load).copy(load = true),",
+   "prompt": "Why is it written this way and not in a similar way (another operator, width, condition or order)? What would go wrong with the other one?",
+   "answer": "If I write in a similar way like:\nwrites(ResultSource.Alu).copy(load = true)\nrd will write the dmem addr instead of the load value, and this is wrong\nEx: lw a1, 0(a0), where a0 = 0x80001000, Mem(10000) = 5\na1 will be 0x80001000 instead of 5\nthis will also cause the lw, lb in riscv-tests failed"
+  },
+  {
+   "file": "2-rv32im/src/main/scala/mycpu/rv32im/Divider.scala",
+   "line": 214,
+   "exercise": "2.5",
+   "quote": "  when(io.kill) {",
+   "prompt": "Give one input for which this line matters and the value it produces then. Which test or program of the task fails if the line is wrong, and how?",
+   "answer": "if I remove when(io.kill), and only keep switch(state)\nif request is accepted in cycle 0\nif cycle 10 io.kill = 1\nin cycle 11 , state will be Iterate, ready will be 0, busy will be 1\nthe division will continue until last step, after DivState.Finish the state, io.resp.valid will be 1, and return a division result(resp.bits) which is supposed to be suspended\nThis error is being tested by a check in DivSpec.scala, which request  busy = 0、ready = 1 after io.kill = 1, and do not response to the request"
+  }
+ ],
+ "answered_at": "2026-12-17T11:04:04+0800"
+}
