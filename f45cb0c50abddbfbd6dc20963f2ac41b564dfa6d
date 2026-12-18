@@ -1,0 +1,35 @@
+{
+ "schema": 2,
+ "student": "N26151902",
+ "email": "n26151902@gs.ncku.edu.tw",
+ "head": "f45cb0c50abddbfbd6dc20963f2ac41b564dfa6d",
+ "base": "5a252221ae263dd87b752d728ee110ec1b5c0fe0",
+ "upstream": "2fa9cfd9968dbf0dc6e327660d382062180373a6",
+ "files": [
+  "1-single-cycle/src/main/scala/mycpu/singlecycle/MemoryAccess.scala",
+  "4-pipeline/src/main/scala/mycpu/pipeline/CPU.scala",
+  "4-pipeline/src/main/scala/mycpu/pipeline/Fetch.scala",
+  "4-pipeline/src/main/scala/mycpu/pipeline/Hazard.scala",
+  "4-pipeline/src/main/scala/mycpu/pipeline/Stage.scala"
+ ],
+ "change_sha256": "c20da542a103f527eb986c471b9493412f4d61882faa80d2e5a2aba848be8bde",
+ "questions": [
+  {
+   "file": "4-pipeline/src/main/scala/mycpu/pipeline/Fetch.scala",
+   "line": 91,
+   "exercise": "4.8",
+   "quote": "  outstanding := in_flight",
+   "prompt": "Give one input for which this line matters and the value it produces then. Which test or program of the task fails if the line is wrong, and how?",
+   "answer": "cycle = 0, outstanding = 0, req.fire = 1, resp.valid = 0\nthen in_flight =  0 + 1 - 0 = 1\nso outstanding becomes 1 in the next cycle\ncycle = 1, outstanding = 1, req.fire = 1, resp.valid = 1\nthen in_flight =  1 + 1 - 1 = 1\nmeans outstanding = 1\n\nif i remove this line : outstanding := in_flight\nthen outstanding will always be 0\nwhen flush, the number of instructions need to be dropped will be wrong\nThe test in LatencySpec.scala will fail.Because some of the instruction which are supposed to be removed still run, and do not match with the current pc"
+  },
+  {
+   "file": "4-pipeline/src/main/scala/mycpu/pipeline/CPU.scala",
+   "line": 401,
+   "exercise": "4.5",
+   "quote": "  commit      := completes && !exception.valid && !take_interrupt",
+   "prompt": "Give one input for which this line matters and the value it produces then. Which test or program of the task fails if the line is wrong, and how?",
+   "answer": "if the ins : lw a1, 0(t0), and it's a badaddress, completes will be 1, exception.valid will be 1, and commit will be 0, that is, the instruction should not be commit\nif i write:  commit  := completes &&  !take_interrupt\nthen commit will be 1, and a1 will be written, minstret will also plus one, both of them are wrong\nThe test in PreciseTrapSpec.scala will failed, because a1 will be written."
+  }
+ ],
+ "answered_at": "2026-12-18T20:53:39+0800"
+}
