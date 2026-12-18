@@ -1,0 +1,33 @@
+{
+ "schema": 2,
+ "student": "N26151902",
+ "email": "n26151902@gs.ncku.edu.tw",
+ "head": "5a252221ae263dd87b752d728ee110ec1b5c0fe0",
+ "base": "dde2472da9d12e919c4c48255e76a9d0e4a90e6d",
+ "upstream": "f6c3ecaace1e825b2f5c93c25f03b35ae5e1f594",
+ "files": [
+  "3-csr-trap/src/main/scala/mycpu/csrtrap/CPU.scala",
+  "3-csr-trap/src/main/scala/mycpu/csrtrap/Clint.scala",
+  "3-csr-trap/src/main/scala/mycpu/csrtrap/CsrFile.scala"
+ ],
+ "change_sha256": "7bbfd70935ac1e6f580573d2e2777123c54b2b9dcb52b9a34792f363aed5928e",
+ "questions": [
+  {
+   "file": "3-csr-trap/src/main/scala/mycpu/csrtrap/CsrFile.scala",
+   "line": 342,
+   "exercise": "3.5",
+   "quote": "      register := Cat(wdata, register(31, 0))",
+   "prompt": "Give one input for which this line matters and the value it produces then. Which test or program of the task fails if the line is wrong, and how?",
+   "answer": "the instruction which modify of mcycleh will matter.it will change the high 32 bits of the register\nif the value in mcycle is 0x0000000080000000, and i want to write data  to mcycleh, wdata = 0x10000000\nthen the correct result should be 0x1000000080000000\nif i write :\n}.elsewhen(writes_to(low + 0x80)) {\n          register := Cat(register(63, 32), wdata)\nthen it will change the low 32 bits, and will be wrong\nif use the case above, the value will become 0000000010000000\nand this will make the task in CounterSpec.scala which check the result of mcycleh failed, which expected the value to be 7"
+  },
+  {
+   "file": "3-csr-trap/src/main/scala/mycpu/csrtrap/CPU.scala",
+   "line": 318,
+   "exercise": "3.8",
+   "quote": "        c.illegal           -> RaisedException(Trap.Illegal.U(5.W), c.inst),",
+   "prompt": "Why is it written this way and not in a similar way (another operator, width, condition or order)? What would go wrong with the other one?",
+   "answer": "if i write :\nc.illegal           -> RaisedException(Trap.Illegal.U(5.W), c.pc),\nwhen there is a illegal instruction, the mtval will receive the intruction address instead of the instruction itself, and handler can't get the machine code from mtval.\nEx : PC = 0x80000010, ins = 0xffffffff,  mtval will be 0x80000010 but not 0xffffffff\nand this will cause the test in T3TrapSpec failed, which expect mtval to be 0xffffffff"
+  }
+ ],
+ "answered_at": "2026-12-18T13:47:04+0800"
+}
