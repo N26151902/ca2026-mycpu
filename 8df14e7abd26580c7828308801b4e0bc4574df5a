@@ -1,0 +1,35 @@
+{
+ "schema": 2,
+ "student": "N26151902",
+ "email": "n26151902@gs.ncku.edu.tw",
+ "head": "8df14e7abd26580c7828308801b4e0bc4574df5a",
+ "base": "ea9f8dbe3f0feb223da4fdb78a4d6df99ea022d3",
+ "upstream": "2fa9cfd9968dbf0dc6e327660d382062180373a6",
+ "files": [
+  "5-soc/src/main/scala/mycpu/soc/Axi4LiteChecker.scala",
+  "5-soc/src/main/scala/mycpu/soc/Axi4LiteMaster.scala",
+  "5-soc/src/main/scala/mycpu/soc/Axi4LiteSlave.scala",
+  "5-soc/src/main/scala/mycpu/soc/Axi4LiteXbar.scala",
+  "5-soc/src/main/scala/mycpu/soc/Vga.scala"
+ ],
+ "change_sha256": "d1ca4216e7a4753cf3a0ff0cced2d8f95f81771358d4c89a2dccb17ad4134294",
+ "questions": [
+  {
+   "file": "5-soc/src/main/scala/mycpu/soc/Vga.scala",
+   "line": 214,
+   "exercise": "5.7",
+   "quote": "  io.video.active := RegEnable(h_active && v_active, false.B, tick)",
+   "prompt": "Why is it written this way and not in a similar way (another operator, width, condition or order)? What would go wrong with the other one?",
+   "answer": "pixel_word is register, so the pixel comes one tick after h and v. I delay active by one tick too, so it matches the pixel, hsync, vsync, x and y.\nWithout the register, active is one pixel early, the first pixel is wrong and the last column is lost."
+  },
+  {
+   "file": "5-soc/src/main/scala/mycpu/soc/Axi4LiteXbar.scala",
+   "line": 173,
+   "exercise": "5.2",
+   "quote": "  ar_low   := Mux(ar_kept, ar_owner, !io.high.ar.valid)",
+   "prompt": "Give one input for which this line matters and the value it produces then. Which test or program of the task fails if the line is wrong, and how?",
+   "answer": "if cycle 0 : low.ar.valid = 1, high.ar.valid = 0, slave.ar.ready = 0, ar_kept = 0, ar_low = 1\ncycle 1 : low.ar.valid = 1, high.ar.valid = 1, ar_kept will be 1, ar_low = 1, ar_owner is low\nif i write : ar_low := !io.high.ar.valid, ar_low will be 0, and high will be treated.\nthis will cause the test in InterconnectSpec failed, because address change to high's."
+  }
+ ],
+ "answered_at": "2026-12-19T09:19:20+0800"
+}
